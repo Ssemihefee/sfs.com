@@ -1,0 +1,2875 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Spaceflight Simulator 1.7</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    user-select: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    color: white;
+    border: none;
+}
+
+#app {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #000;
+}
+
+#stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* EKRANLAR */
+
+.screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+}
+
+.screen.active {
+    display: block;
+}
+
+/* =================================
+   ANA MENÜ
+================================= */
+
+#homeScreen {
+    background: #000;
+}
+
+/* LOGO */
+
+.logo-area {
+    position: absolute;
+    top: 17.5%;
+    left: 3.5%;
+    width: 93%;
+    text-align: center;
+}
+
+.logo-main {
+    font-size: clamp(35px, 12vw, 100px);
+    font-weight: 1000;
+    font-style: italic;
+    letter-spacing: -2px;
+    line-height: 1;
+    white-space: nowrap;
+
+    background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #eeeeee 55%,
+        #999999 80%,
+        #ffffff 100%
+    );
+
+    color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    text-shadow: 0 2px 2px #777;
+    transform: scaleX(.95);
+}
+
+.logo-sub {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 2px;
+    font-size: clamp(18px, 6vw, 50px);
+    font-weight: 1000;
+    letter-spacing: clamp(5px, 2.2vw, 17px);
+    background: linear-gradient(#fff,#aaa);
+    color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+}
+
+.version {
+    margin-top: 12px;
+    font-size: clamp(13px, 3.2vw, 24px);
+    color: #aaa;
+    font-weight: bold;
+}
+
+/* ANA MENÜ BUTONLARI */
+
+.home-buttons {
+    position: absolute;
+    top: 40.8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(44.5%, 420px);
+    min-width: 210px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(13px, 1.7vh, 25px);
+}
+
+.home-button {
+    width: 100%;
+    height: clamp(48px, 4.9vh, 82px);
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 13px;
+
+    font-size: clamp(16px, 4.1vw, 32px);
+    font-weight: bold;
+    white-space: nowrap;
+
+    background: #202020;
+    transition: filter .12s, transform .12s;
+}
+
+.home-button:active {
+    transform: scale(.97);
+    filter: brightness(1.3);
+}
+
+.home-button.play {
+    background: linear-gradient(#f8f8f8,#bdbdbd);
+    color: #303030;
+}
+
+.home-button.store {
+    background: linear-gradient(#129df5,#0860ce);
+}
+
+.home-button.mods {
+    background: #1c3b59;
+}
+
+.home-button.blog {
+    background: #363636;
+}
+
+/* BUTON İKONLARI */
+
+.menu-icon {
+    width: 29px;
+    height: 29px;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+
+.blog-count {
+    position: absolute;
+    right: -30px;
+    top: -13px;
+    width: 58px;
+    height: 43px;
+    border-radius: 30px;
+    background: white;
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+/* SOSYAL MEDYA */
+
+.socials {
+    position: absolute;
+    bottom: 8.2%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 75%;
+    max-width: 600px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.social-button {
+    width: 17%;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: white;
+}
+
+.social-button svg {
+    width: 100%;
+    max-width: 65px;
+    height: 100%;
+    fill: url(#silver);
+}
+
+.social-button:active {
+    transform: scale(.9);
+}
+
+.sfs-social {
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 1000;
+    font-style: italic;
+    background: linear-gradient(white,#888);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* =================================
+   KAYITLI DÜNYALAR
+================================= */
+
+#worldScreen {
+    background: #000;
+}
+
+/* DÜNYA OLUŞTUR */
+
+.create-world {
+    position: absolute;
+    top: 34.5%;
+    left: 4.3%;
+    width: 91.4%;
+    height: 5.1%;
+    min-height: 54px;
+    border-radius: 10px;
+    background: #1e1e1e;
+    font-size: clamp(18px, 4.3vw, 34px);
+    font-weight: bold;
+}
+
+.create-world:active {
+    background: #393939;
+}
+
+/* DÜNYA KARTI */
+
+.world-card {
+    position: absolute;
+    top: 40.2%;
+    left: 4.3%;
+    width: 91.4%;
+    min-height: 26.5%;
+    border: 4px solid #c9c9c9;
+    border-radius: 9px;
+    background: #1d1d1d;
+    padding: 18px 2.5% 16px;
+    text-align: center;
+}
+
+.world-name {
+    font-size: clamp(23px, 4.8vw, 38px);
+    font-weight: bold;
+    margin-bottom: 26px;
+    overflow-wrap: anywhere;
+}
+
+.world-info {
+    font-size: clamp(15px, 3.5vw, 28px);
+    line-height: 1.5;
+    font-weight: bold;
+}
+
+.world-time {
+    margin-top: 23px;
+}
+
+.world-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+    margin-top: 32px;
+}
+
+.world-action {
+    height: clamp(50px, 5.1vh, 80px);
+    border-radius: 11px;
+    background: #414141;
+    font-size: clamp(16px, 4vw, 31px);
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.world-action:active {
+    background: #606060;
+    transform: scale(.98);
+}
+
+.world-action svg {
+    width: clamp(22px, 4.5vw, 35px);
+    height: clamp(22px, 4.5vw, 35px);
+    fill: white;
+    flex-shrink: 0;
+}
+
+.world-action.delete {
+    color: white;
+}
+
+/* ANA MENÜYE DÖN */
+
+.back-home {
+    position: absolute;
+    bottom: 8.5%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 31%;
+    min-width: 145px;
+    height: 3.8%;
+    min-height: 52px;
+    border-radius: 11px;
+    background: #1e1e1e;
+    font-size: clamp(19px, 4.2vw, 32px);
+    font-weight: bold;
+}
+
+.back-home:active {
+    background: #393939;
+}
+
+/* BOŞ KAYIT */
+
+.empty-world {
+    display: none;
+    position: absolute;
+    top: 45%;
+    width: 100%;
+    text-align: center;
+    font-size: 19px;
+    color: #aaa;
+}
+
+/* =================================
+   MODAL PENCERELER
+================================= */
+
+.modal-background {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    background: #000b;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-background.show {
+    display: flex;
+}
+
+.modal {
+    width: 100%;
+    max-width: 390px;
+    background: #242424;
+    border: 2px solid #aaa;
+    border-radius: 12px;
+    padding: 25px 20px;
+    text-align: center;
+}
+
+.modal h2 {
+    font-size: 24px;
+    margin-bottom: 22px;
+}
+
+.modal input,
+.modal select {
+    width: 100%;
+    padding: 14px;
+    background: #111;
+    border: 1px solid #777;
+    border-radius: 7px;
+    color: white;
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+.modal-button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    border-radius: 7px;
+    background: #414141;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.modal-button.confirm {
+    background: #147dc1;
+}
+
+.modal-button.cancel {
+    background: #444;
+}
+
+/* =================================
+   DİĞER MENÜLER
+================================= */
+
+.simple-screen {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    display: none;
+    z-index: 30;
+    padding: 30px;
+    text-align: center;
+}
+
+.simple-screen.show {
+    display: block;
+}
+
+.simple-title {
+    font-size: 30px;
+    margin-top: 30%;
+    margin-bottom: 30px;
+}
+
+.simple-button {
+    display: block;
+    width: 100%;
+    max-width: 380px;
+    margin: 12px auto;
+    padding: 16px;
+    border-radius: 9px;
+    background: #222;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.simple-back {
+    position: absolute;
+    bottom: 8%;
+    left: 10%;
+    width: 80%;
+}
+
+/* KÜÇÜK TELEFONLAR */
+
+@media(max-width: 380px) {
+    .home-buttons {
+        width: 48%;
+        min-width: 180px;
+    }
+
+    .home-button {
+        font-size: 15px;
+    }
+
+    .world-card {
+        padding: 13px 2% 12px;
+    }
+
+    .world-name {
+        margin-bottom: 15px;
+    }
+
+    .world-actions {
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    .world-action {
+        font-size: 14px;
+    }
+}
+
+@media(max-height: 700px) {
+    .logo-area {
+        top: 10%;
+    }
+
+    .home-buttons {
+        top: 36%;
+        gap: 8px;
+    }
+
+    .home-button {
+        height: 40px;
+    }
+
+    .socials {
+        bottom: 3%;
+    }
+
+    .create-world {
+        top: 23%;
+    }
+
+    .world-card {
+        top: 30%;
+    }
+
+    .back-home {
+        bottom: 3%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<canvas id="stars"></canvas>
+
+<!-- SVG GRADIENT -->
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="white"/>
+<stop offset="65%" stop-color="#ddd"/>
+<stop offset="100%" stop-color="#777"/>
+</linearGradient>
+</defs>
+</svg>
+
+<!-- =================================
+     ANA MENÜ
+================================= -->
+
+<section class="screen active" id="homeScreen">
+
+    <div class="logo-area">
+
+        <div class="logo-main">
+            SPACEFLIGHT
+        </div>
+
+        <div class="logo-sub">
+            <span>S</span>
+            <span>I</span>
+            <span>M</span>
+            <span>U</span>
+            <span>L</span>
+            <span>A</span>
+            <span>T</span>
+            <span>O</span>
+            <span>R</span>
+        </div>
+
+        <div class="version">
+            Version 1.7.0
+        </div>
+
+    </div>
+
+    <div class="home-buttons">
+
+        <button class="home-button play"
+        onclick="showWorlds()">
+
+            <svg class="menu-icon" viewBox="0 0 24 24">
+                <path d="M5 2v20l17-10z"/>
+            </svg>
+
+            Oyna
+
+        </button>
+
+        <button class="home-button store"
+        onclick="showSimple('Mağaza')">
+
+            <svg class="menu-icon" viewBox="0 0 24 24">
+                <path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14z"/>
+                <path d="M19 19H5V5h6V3H5C3.9 3 3 3.9 3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6h-2z"/>
+            </svg>
+
+            Mağaza
+
+        </button>
+
+        <button class="home-button mods"
+        onclick="showSimple('Mod Yükleyici')">
+
+            <svg class="menu-icon" viewBox="0 0 24 24">
+                <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-2v8H6V4h7v6h6V8h-5z"/>
+                <path d="M20 3v4h-2V3zM16 5h6v2h-6z"/>
+                <path d="M19 12v10h-2V12zM15 16h6v2h-6z"/>
+            </svg>
+
+            Mod Yükleyici
+
+        </button>
+
+        <button class="home-button blog"
+        onclick="showSimple('Geliştirme Blogu')"
+        style="position:relative">
+
+            <svg class="menu-icon" viewBox="0 0 24 24">
+                <path d="M16 11c1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3 1.3 3 3 3zM8 11c1.7 0 3-1.3 3-3S9.7 5 8 5 5 6.3 5 8s1.3 3 3 3zM8 13c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4zM16 13c-.4 0-.8 0-1.2.1 1.5.9 2.2 2 2.2 3.9v3h7v-3c0-2.7-5.3-4-8-4z"/>
+            </svg>
+
+            Geliştirme Blogu
+
+            <span class="blog-count">2</span>
+
+        </button>
+
+        <button class="home-button"
+        onclick="showSimple('Ayarlar')">
+
+            <svg class="menu-icon" viewBox="0 0 24 24">
+                <path d="M19.4 13a7.8 7.8 0 000-2l2-1.5-2-3.5-2.4 1a8 8 0 00-1.7-1L15 3h-4l-.4 3a8 8 0 00-1.7 1l-2.4-1-2 3.5 2 1.5a7.8 7.8 0 000 2l-2 1.5 2 3.5 2.4-1a8 8 0 001.7 1L11 21h4l.4-3a8 8 0 001.7-1l2.4 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>
+            </svg>
+
+            Ayarlar
+
+        </button>
+
+        <button class="home-button"
+        onclick="showSimple('Emeği Geçenler')">
+
+            <svg class="menu-icon" viewBox="0 0 24 24">
+                <path d="M3 4h18v3H3zM3 10h18v3H3zM3 16h18v3H3z"/>
+            </svg>
+
+            Emeği Geçenler
+
+        </button>
+
+    </div>
+
+    <!-- SOSYAL SİMGELER -->
+
+    <div class="socials">
+
+        <button class="social-button" onclick="socialInfo('YouTube')">
+            <svg viewBox="0 0 24 24">
+                <path d="M23 7s-.2-2-1-2.8C21 3 20 3 19.4 3 15.8 2.7 12 2.7 12 2.7s-3.8 0-7.4.3C4 3 3 3 2 4.2 1.2 5 .9 7 .9 7S.7 9.3.7 11.5v2c0 2.2.2 4.5.2 4.5s.3 2 1.1 2.8c1 1.2 2.3 1.1 2.9 1.2 2.1.2 7.1.3 7.1.3s3.8 0 7.4-.3c.6-.1 1.6-.1 2.6-1.2 1-1.2 1-2.8 1-2.8s.2-2.3.2-4.5v-2C23.2 9.3 23 7 23 7zM9.5 16V8l6.5 4z"/>
+            </svg>
+        </button>
+
+        <button class="social-button" onclick="socialInfo('Discord')">
+            <svg viewBox="0 0 24 24">
+                <path d="M19.7 5.1A19 19 0 0015 3.7l-.6 1.2a17 17 0 00-4.8 0L9 3.7a19 19 0 00-4.7 1.4C1.3 9.4.5 13.6.9 17.8a19 19 0 005.8 3l1.2-2a12 12 0 01-1.9-.9l.5-.4a13.7 13.7 0 0011 0l.5.4a12 12 0 01-1.9.9l1.2 2a19 19 0 005.8-3c.5-4.9-.8-9.1-3.4-12.7zM8.5 15.2c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm7 0c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+            </svg>
+        </button>
+
+        <button class="social-button" onclick="socialInfo('Instagram')">
+            <svg viewBox="0 0 24 24">
+                <path d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm0 2a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3zm5 3a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm5.5-3a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"/>
+            </svg>
+        </button>
+
+        <button class="social-button" onclick="socialInfo('TikTok')">
+            <svg viewBox="0 0 24 24">
+                <path d="M19 7.2a7 7 0 01-4-1.5V16a6 6 0 11-6-6c.4 0 .8 0 1.2.1v3.5a2.5 2.5 0 102.8 2.5V2h3.5c.3 2.2 1.6 3.8 3.5 4.4v3.5A10 10 0 0119 9z"/>
+            </svg>
+        </button>
+
+        <button class="social-button sfs-social"
+        onclick="socialInfo('SFS')">
+            SFS
+        </button>
+
+    </div>
+
+</section>
+
+<!-- =================================
+     KAYITLI DÜNYALAR
+================================= -->
+
+<section class="screen" id="worldScreen">
+
+    <button class="create-world" onclick="createWorld()">
+        Dünya Oluştur
+    </button>
+
+    <div id="worldContainer"></div>
+
+    <div class="empty-world" id="emptyWorld">
+        Henüz dünyan bulunmuyor.
+    </div>
+
+    <button class="back-home" onclick="goHome()">
+        Ana Menü
+    </button>
+
+</section>
+
+<!-- =================================
+     DİĞER MENÜLER
+================================= -->
+
+<section class="simple-screen" id="simpleScreen">
+
+    <h1 class="simple-title" id="simpleTitle">
+        Ayarlar
+    </h1>
+
+    <div id="simpleContent"></div>
+
+    <button class="simple-button simple-back"
+    onclick="closeSimple()">
+        Ana Menü
+    </button>
+
+</section>
+
+<!-- =================================
+     MODAL
+================================= -->
+
+<div class="modal-background" id="modalBackground">
+
+    <div class="modal">
+
+        <h2 id="modalTitle">Dünya Oluştur</h2>
+
+        <div id="modalContent"></div>
+
+        <button class="modal-button confirm"
+        id="modalConfirm">
+            Onayla
+        </button>
+
+        <button class="modal-button cancel"
+        onclick="closeModal()">
+            İptal
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+// =====================================
+// YILDIZLI UZAY ARKA PLANI
+// =====================================
+
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+let stars = [];
+
+function resizeStars() {
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+
+    canvas.style.width = innerWidth + "px";
+    canvas.style.height = innerHeight + "px";
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    stars = [];
+
+    for(let i=0; i<125; i++) {
+
+        stars.push({
+            x: Math.random()*innerWidth,
+            y: Math.random()*innerHeight,
+            size: Math.random()*1.3+.3,
+            alpha: Math.random()*.7+.2,
+            speed: Math.random()*.004+.001,
+            phase: Math.random()*6
+        });
+
+    }
+
+}
+
+function drawStars(time) {
+
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+
+    for(let star of stars) {
+
+        let twinkle = Math.sin(time*star.speed+star.phase);
+
+        let alpha = star.alpha + twinkle*.15;
+
+        ctx.globalAlpha = Math.max(.1,alpha);
+
+        ctx.fillStyle = "white";
+
+        ctx.shadowColor = "white";
+        ctx.shadowBlur = star.size > 1 ? 7 : 3;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            star.x,
+            star.y,
+            star.size,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+
+        if(star.size > 1.2) {
+
+            ctx.fillRect(star.x-3,star.y-.4,6,.8);
+            ctx.fillRect(star.x-.4,star.y-3,.8,6);
+
+        }
+
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+
+    requestAnimationFrame(drawStars);
+
+}
+
+resizeStars();
+requestAnimationFrame(drawStars);
+
+window.addEventListener("resize",resizeStars);
+
+// =====================================
+// EKRAN GEÇİŞLERİ
+// =====================================
+
+function showScreen(id) {
+
+    document.querySelectorAll(".screen").forEach(screen=>{
+        screen.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+}
+
+function goHome() {
+    showScreen("homeScreen");
+}
+
+function showWorlds() {
+
+    showScreen("worldScreen");
+
+    renderWorlds();
+
+}
+
+// =====================================
+// DÜNYA KAYIT SİSTEMİ
+// =====================================
+
+const STORAGE_KEY = "sfs_17_worlds";
+
+let worlds = [];
+
+function loadWorlds() {
+
+    try {
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if(saved) {
+            worlds = JSON.parse(saved);
+        }
+
+        if(!Array.isArray(worlds)) {
+            worlds = [];
+        }
+
+    } catch(e) {
+        worlds = [];
+    }
+
+    if(worlds.length === 0) {
+
+        worlds.push({
+            id: Date.now(),
+            name: "Benim Dünyam",
+            mode: "Serbest Mod",
+            difficulty: "Normal",
+            lastPlayed: Date.now()-7*60000,
+            playTime: 0.1
+        });
+
+        saveWorlds();
+
+    }
+
+}
+
+function saveWorlds() {
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(worlds)
+    );
+
+}
+
+// =====================================
+// DÜNYALARI GÖSTER
+// =====================================
+
+function renderWorlds() {
+
+    const container = document.getElementById("worldContainer");
+
+    const empty = document.getElementById("emptyWorld");
+
+    container.innerHTML = "";
+
+    if(worlds.length === 0) {
+
+        empty.style.display = "block";
+
+        return;
+
+    }
+
+    empty.style.display = "none";
+
+    worlds.forEach(world=>{
+
+        const card = document.createElement("div");
+
+        card.className = "world-card";
+
+        const name = document.createElement("div");
+        name.className = "world-name";
+        name.textContent = world.name;
+
+        const info = document.createElement("div");
+        info.className = "world-info";
+
+        info.textContent =
+            "Mod: " + world.mode +
+            "\nZorluk: " + world.difficulty;
+
+        info.style.whiteSpace = "pre-line";
+
+        const time = document.createElement("div");
+        time.className = "world-info world-time";
+
+        time.textContent =
+            "Son oynama: " + timeAgo(world.lastPlayed) +
+            "\nOyun süresi: " + world.playTime.toFixed(1) + "sa";
+
+        const actions = document.createElement("div");
+        actions.className = "world-actions";
+
+        actions.innerHTML = `
+            <button class="world-action" data-action="play">
+                <svg viewBox="0 0 24 24">
+                    <path d="M5 2v20l17-10z"/>
+                </svg>
+                Oyna
+            </button>
+
+            <button class="world-action" data-action="continue">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 3h3v18H3zM9 3l13 9-13 9z"/>
+                </svg>
+                Oyunu Sürdür
+            </button>
+
+            <button class="world-action delete" data-action="delete">
+                <svg viewBox="0 0 24 24">
+                    <path d="M6 7h12l-1 14H7zM4 4h16v2H4zM9 2h6v2H9zM9 9v9h2V9zm4 0v9h2V9z"/>
+                </svg>
+                Sil
+            </button>
+
+            <button class="world-action" data-action="rename">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 17.3V21h3.7L19.8 7.9l-3.7-3.7zM22 5.7a1 1 0 000-1.4l-2.3-2.3a1 1 0 00-1.4 0l-1.8 1.8 3.7 3.7z"/>
+                </svg>
+                Yeniden Adlandır
+            </button>
+        `;
+
+        actions.querySelector('[data-action="play"]')
+        .onclick = ()=>playWorld(world.id);
+
+        actions.querySelector('[data-action="continue"]')
+        .onclick = ()=>continueWorld(world.id);
+
+        actions.querySelector('[data-action="delete"]')
+        .onclick = ()=>deleteWorld(world.id);
+
+        actions.querySelector('[data-action="rename"]')
+        .onclick = ()=>renameWorld(world.id);
+
+        card.appendChild(name);
+        card.appendChild(info);
+        card.appendChild(time);
+        card.appendChild(actions);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+function timeAgo(timestamp) {
+
+    const minutes = Math.floor((Date.now()-timestamp)/60000);
+
+    if(minutes < 1) return "Şimdi";
+
+    if(minutes < 60) return minutes + "dk önce";
+
+    const hours = Math.floor(minutes/60);
+
+    if(hours < 24) return hours + "sa önce";
+
+    return Math.floor(hours/24) + " gün önce";
+
+}
+
+// =====================================
+// MODAL SİSTEMİ
+// =====================================
+
+const modalBackground =
+    document.getElementById("modalBackground");
+
+const modalTitle =
+    document.getElementById("modalTitle");
+
+const modalContent =
+    document.getElementById("modalContent");
+
+const modalConfirm =
+    document.getElementById("modalConfirm");
+
+function openModal(title,content,callback) {
+
+    modalTitle.textContent = title;
+    modalContent.innerHTML = content;
+
+    modalConfirm.onclick = callback;
+
+    modalBackground.classList.add("show");
+
+}
+
+function closeModal() {
+    modalBackground.classList.remove("show");
+}
+
+// =====================================
+// YENİ DÜNYA OLUŞTUR
+// =====================================
+
+function createWorld() {
+
+    openModal(
+        "Dünya Oluştur",
+
+        `
+        <input id="newWorldName"
+        placeholder="Dünya adı"
+        maxlength="25"
+        value="Yeni Dünyam">
+
+        <select id="newWorldMode">
+            <option>Serbest Mod</option>
+            <option>Kariyer Modu</option>
+        </select>
+
+        <select id="newWorldDifficulty">
+            <option>Normal</option>
+            <option>Kolay</option>
+            <option>Zor</option>
+        </select>
+        `,
+
+        ()=>{
+
+            const name =
+                document.getElementById("newWorldName").value.trim();
+
+            if(!name) {
+                alert("Bir dünya adı yazmalısın.");
+                return;
+            }
+
+            worlds.push({
+
+                id: Date.now()+Math.random(),
+
+                name: name,
+
+                mode: document.getElementById("newWorldMode").value,
+
+                difficulty: document.getElementById("newWorldDifficulty").value,
+
+                lastPlayed: Date.now(),
+
+                playTime: 0
+
+            });
+
+            saveWorlds();
+
+            closeModal();
+
+            renderWorlds();
+
+        }
+    );
+
+}
+
+// =====================================
+// DÜNYA SİL
+// =====================================
+
+function deleteWorld(id) {
+
+    const world = worlds.find(w=>w.id===id);
+
+    if(!world) return;
+
+    openModal(
+        "Dünyayı Sil",
+
+        `<p>${escapeHTML(world.name)} dünyasını silmek istediğine emin misin?</p>`,
+
+        ()=>{
+
+            worlds = worlds.filter(w=>w.id!==id);
+
+            saveWorlds();
+
+            closeModal();
+
+            renderWorlds();
+
+        }
+    );
+
+}
+
+// =====================================
+// DÜNYA ADINI DEĞİŞTİR
+// =====================================
+
+function renameWorld(id) {
+
+    const world = worlds.find(w=>w.id===id);
+
+    if(!world) return;
+
+    openModal(
+        "Yeniden Adlandır",
+
+        `<input id="renameInput" maxlength="25"
+        value="${escapeHTML(world.name)}">`,
+
+        ()=>{
+
+            const value =
+                document.getElementById("renameInput").value.trim();
+
+            if(!value) return;
+
+            world.name = value;
+
+            saveWorlds();
+
+            closeModal();
+
+            renderWorlds();
+
+        }
+    );
+
+}
+
+// =====================================
+// DÜNYA OYNA
+// =====================================
+
+function playWorld(id) {
+
+    const world = worlds.find(w=>w.id===id);
+
+    if(!world) return;
+
+    world.lastPlayed = Date.now();
+
+    saveWorlds();
+
+    alert(
+        world.name +
+        " dünyası seçildi.\n\nBir sonraki geliştirme aşamasında roket inşa ekranı açılacak."
+    );
+
+    renderWorlds();
+
+}
+
+function continueWorld(id) {
+
+    playWorld(id);
+
+}
+
+// =====================================
+// GÜVENLİ METİN
+// =====================================
+
+function escapeHTML(text) {
+
+    return String(text).replace(/[&<>"']/g,char=>({
+
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+
+    })[char]);
+
+}
+
+// =====================================
+// DİĞER MENÜLER
+// =====================================
+
+function showSimple(title) {
+
+    document.getElementById("simpleTitle").textContent = title;
+
+    const content = document.getElementById("simpleContent");
+
+    content.innerHTML = "";
+
+    if(title === "Ayarlar") {
+
+        content.innerHTML = `
+            <button class="simple-button" onclick="toggleSetting(this)">
+                Ses: Açık
+            </button>
+
+            <button class="simple-button" onclick="toggleSetting(this)">
+                Grafik: Yüksek
+            </button>
+
+            <button class="simple-button" onclick="toggleSetting(this)">
+                Dil: Türkçe
+            </button>
+        `;
+
+    } else {
+
+        content.innerHTML = `
+            <p style="color:#aaa;margin-top:20px">
+                Bu bölüm sonraki geliştirme aşamasında hazırlanacak.
+            </p>
+        `;
+
+    }
+
+    document.getElementById("simpleScreen").classList.add("show");
+
+}
+
+function closeSimple() {
+
+    document.getElementById("simpleScreen").classList.remove("show");
+
+}
+
+function toggleSetting(button) {
+
+    const parts = button.textContent.split(":");
+
+    const key = parts[0].trim();
+    const value = parts.slice(1).join(":").trim();
+
+    if(key === "Ses") {
+        button.textContent = "Ses: " + (value==="Açık"?"Kapalı":"Açık");
+    }
+
+    if(key === "Grafik") {
+        button.textContent = "Grafik: " + (value==="Yüksek"?"Düşük":"Yüksek");
+    }
+
+    if(key === "Dil") {
+        button.textContent = "Dil: " + (value==="Türkçe"?"English":"Türkçe");
+    }
+
+}
+
+function socialInfo(name) {
+
+    alert(name + " bağlantısı sonraki aşamada eklenecek.");
+
+}
+
+// =====================================
+// BAŞLAT
+// =====================================
+
+loadWorlds();
+
+</script>
+
+</body>
+</html>
+
+<style>
+/* =========================================
+   SPACEFLIGHT SIMULATOR - ROCKET BUILDER
+========================================= */
+
+#buildScreen {
+    background: #3b5e91;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+#buildScreen.active {
+    display: block;
+}
+
+#buildTop {
+    position: absolute;
+    top: 6.2%;
+    left: 1.5%;
+    right: 1.5%;
+    height: 45px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+}
+
+.build-top-group {
+    display: flex;
+    gap: 12px;
+}
+
+.build-top-btn {
+    height: 45px;
+    min-width: 85px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: #192e50;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.build-top-btn:active {
+    background: #31517d;
+}
+
+.build-menu-icon {
+    font-size: 37px;
+    line-height: 30px;
+}
+
+#partSidebar {
+    position: absolute;
+    top: 10.6%;
+    bottom: 19.5%;
+    left: 1.5%;
+    width: 13.7%;
+    min-width: 76px;
+    background: #82a8dd;
+    border-radius: 9px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 8;
+    scrollbar-width: none;
+}
+
+#partSidebar::-webkit-scrollbar {
+    display: none;
+}
+
+.part-category {
+    width: 100%;
+    min-height: 39px;
+    padding: 7px 2px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: #7298cf;
+    color: white;
+    font-size: clamp(12px, 2.8vw, 19px);
+    font-weight: bold;
+    line-height: 1.3;
+    border-bottom: 1px solid #9bb9e4;
+}
+
+.part-button {
+    width: 100%;
+    height: 82px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #82a8dd;
+    border: none;
+    padding: 5px;
+    position: relative;
+}
+
+.part-button:active {
+    background: #aec9ee;
+}
+
+.part-button.selected {
+    background: #bad5f6;
+    outline: 2px solid white;
+    outline-offset: -3px;
+}
+
+.part-preview {
+    width: 100%;
+    height: 65px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.preview-piece {
+    background: linear-gradient(
+        90deg,
+        #7f8790,
+        #eeeeee 35%,
+        #ffffff 50%,
+        #aeb4ba 80%,
+        #626970
+    );
+    border: 1px solid #87919a;
+    box-shadow: 1px 2px 3px #24374c;
+}
+
+.preview-tank {
+    width: 70%;
+    height: 43px;
+    border-radius: 2px;
+}
+
+.preview-small {
+    width: 45%;
+    height: 25px;
+    border-radius: 4px;
+}
+
+.preview-cone {
+    width: 43%;
+    height: 45px;
+    clip-path: polygon(50% 0,100% 100%,0 100%);
+    background: linear-gradient(90deg,#777,#fff,#aaa);
+}
+
+.preview-engine {
+    width: 50%;
+    height: 48px;
+    clip-path: polygon(0 0,100% 0,85% 35%,70% 35%,70% 100%,30% 100%,30% 35%,15% 35%);
+    background: linear-gradient(90deg,#444,#bbb,#444);
+}
+
+.preview-shield {
+    width: 90%;
+    height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(#aaa,#806c50);
+}
+
+.preview-control {
+    width: 65%;
+    height: 58px;
+    clip-path: polygon(25% 0,75% 0,100% 100%,0 100%);
+    background: linear-gradient(90deg,#333,#777,#333);
+}
+
+.preview-decoupler {
+    width: 90%;
+    height: 18px;
+}
+
+#builderCanvas {
+    position: absolute;
+    left: 29.5%;
+    top: 25.7%;
+    width: 43%;
+    height: 50%;
+    background: #345a8e;
+    touch-action: none;
+    z-index: 2;
+}
+
+#builderBottom {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: 4.3%;
+    text-align: center;
+    font-size: clamp(14px, 3.8vw, 24px);
+    font-weight: bold;
+    line-height: 1.5;
+    text-shadow: 1px 2px 3px #223c60;
+    pointer-events: none;
+    z-index: 5;
+}
+
+#builderBottom span {
+    white-space: nowrap;
+}
+
+#builderTools {
+    position: absolute;
+    left: 1.5%;
+    bottom: 4.2%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 12;
+}
+
+.builder-tool {
+    width: 76px;
+    height: 65px;
+    border-radius: 10px;
+    background: #1b3153;
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.builder-tool.active {
+    background: #4879b6;
+    outline: 2px solid white;
+}
+
+#stageTools {
+    position: absolute;
+    left: 1.5%;
+    bottom: 20%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 12;
+}
+
+.stage-tool {
+    width: 76px;
+    height: 65px;
+    border-radius: 10px;
+    background: #1b3153;
+    color: white;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+#undoBuild {
+    position: absolute;
+    right: 1.5%;
+    bottom: 4.2%;
+    width: 76px;
+    height: 88px;
+    background: #1b3153;
+    border-radius: 10px;
+    color: #a8b7ce;
+    font-size: 60px;
+    z-index: 12;
+}
+
+#undoBuild:active {
+    color: white;
+}
+
+#partInfo {
+    position: absolute;
+    top: 12%;
+    right: 2%;
+    width: 19%;
+    background: #192e50;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 11px;
+    display: none;
+    z-index: 15;
+}
+
+#builderToast {
+    position: absolute;
+    left: 50%;
+    top: 17%;
+    transform: translateX(-50%);
+    background: #192e50;
+    border-radius: 9px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    display: none;
+    z-index: 30;
+    white-space: nowrap;
+}
+
+#buildMenuPopup {
+    display: none;
+    position: absolute;
+    top: 12%;
+    left: 2%;
+    width: 190px;
+    background: #192e50;
+    padding: 10px;
+    border-radius: 10px;
+    z-index: 25;
+}
+
+#buildMenuPopup button {
+    width: 100%;
+    padding: 12px;
+    margin: 3px 0;
+    background: #344f75;
+    color: white;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+@media(max-height:700px) {
+    #partSidebar {
+        top: 14%;
+        bottom: 22%;
+    }
+
+    #builderCanvas {
+        top: 24%;
+        height: 48%;
+    }
+
+    #builderBottom {
+        bottom: 3%;
+    }
+
+    #stageTools {
+        bottom: 22%;
+    }
+}
+</style>
+
+<script>
+/* =========================================
+   BUILDER ENGINE
+========================================= */
+
+(function() {
+
+"use strict";
+
+const app = document.getElementById("app");
+
+const builder = document.createElement("section");
+builder.id = "buildScreen";
+builder.className = "screen";
+
+builder.innerHTML = `
+
+    <div id="buildTop">
+
+        <div class="build-top-group">
+            <button class="build-top-btn build-menu-icon"
+            id="buildMenuButton">☰</button>
+        </div>
+
+        <div class="build-top-group">
+            <button class="build-top-btn build-menu-icon"
+            id="buildSettingsButton">☰</button>
+
+            <button class="build-top-btn"
+            id="launchButton">Fırlat</button>
+        </div>
+
+    </div>
+
+    <div id="partSidebar"></div>
+
+    <canvas id="builderCanvas"></canvas>
+
+    <div id="stageTools">
+        <button class="stage-tool" id="stage1">1</button>
+        <button class="stage-tool" id="stage2">2</button>
+    </div>
+
+    <div id="builderTools">
+
+        <button class="builder-tool" id="symmetryButton">
+            ◻ │ ◻
+        </button>
+
+        <button class="builder-tool" id="deleteModeButton">
+            ◉
+        </button>
+
+    </div>
+
+    <div id="builderBottom">
+        <div>Kütle: <span id="massValue">0.00</span>t</div>
+        <div>İtiş Gücü: <span id="thrustValue">0</span>t</div>
+        <div>İtiş Gücü / Ağırlık: <span id="twrValue">0.00</span></div>
+    </div>
+
+    <button id="undoBuild">↶</button>
+
+    <div id="partInfo"></div>
+
+    <div id="builderToast"></div>
+
+    <div id="buildMenuPopup">
+
+        <button id="saveRocketButton">Roketi Kaydet</button>
+        <button id="resetRocketButton">Roketi Sıfırla</button>
+        <button id="exitBuilderButton">Çıkış</button>
+
+    </div>
+
+`;
+
+/* Builder ekranını uygulamaya ekle */
+
+app.appendChild(builder);
+
+/* =========================================
+   PARÇA TANIMLARI
+========================================= */
+
+const PARTS = {
+
+    nose: {
+        name: "Burun Konisi",
+        category: "İniş",
+        width: 2,
+        height: 3,
+        mass: 0.3,
+        thrust: 0,
+        color: "#d9dce0"
+    },
+
+    capsule: {
+        name: "Kontrol Kapsülü",
+        category: "Kontrol",
+        width: 4,
+        height: 5,
+        mass: 2,
+        thrust: 0,
+        color: "#55585c"
+    },
+
+    heatshield: {
+        name: "Isı Kalkanı",
+        category: "Isı Kalkanları",
+        width: 5,
+        height: 1,
+        mass: 1,
+        thrust: 0,
+        color: "#a68b63"
+    },
+
+    separator: {
+        name: "Ayırıcı",
+        category: "Aşamalamalar",
+        width: 4,
+        height: 1,
+        mass: 0.5,
+        thrust: 0,
+        color: "#c4c8ca"
+    },
+
+    tankSmall: {
+        name: "Küçük Yakıt Tankı",
+        category: "Yakıt Tankları",
+        width: 4,
+        height: 3,
+        mass: 1,
+        fuel: 4,
+        thrust: 0,
+        color: "#e5e6e8"
+    },
+
+    tankMedium: {
+        name: "Orta Yakıt Tankı",
+        category: "Yakıt Tankları",
+        width: 4,
+        height: 7,
+        mass: 2.5,
+        fuel: 10,
+        thrust: 0,
+        color: "#e5e6e8"
+    },
+
+    tankLarge: {
+        name: "Büyük Yakıt Tankı",
+        category: "Yakıt Tankları",
+        width: 4,
+        height: 10,
+        mass: 4,
+        fuel: 16,
+        thrust: 0,
+        color: "#e5e6e8"
+    },
+
+    tankLong: {
+        name: "Uzun Yakıt Tankı",
+        category: "Yakıt Tankları",
+        width: 3,
+        height: 12,
+        mass: 4.5,
+        fuel: 18,
+        thrust: 0,
+        color: "#e5e6e8"
+    },
+
+    engineSmall: {
+        name: "Küçük Motor",
+        category: "Motorlar",
+        width: 3,
+        height: 3,
+        mass: 1,
+        thrust: 45,
+        color: "#555a60"
+    },
+
+    engineLarge: {
+        name: "Büyük Motor",
+        category: "Motorlar",
+        width: 4,
+        height: 4,
+        mass: 2,
+        thrust: 120,
+        color: "#4c5158"
+    },
+
+    enginePowerful: {
+        name: "Güçlü Motor",
+        category: "Motorlar",
+        width: 5,
+        height: 5,
+        mass: 4,
+        thrust: 195,
+        color: "#464b52"
+    },
+
+    booster: {
+        name: "Yan Yakıt Tankı",
+        category: "Yakıt Tankları",
+        width: 4,
+        height: 10,
+        mass: 4,
+        fuel: 15,
+        thrust: 0,
+        color: "#e5e6e8"
+    }
+
+};
+
+/* =========================================
+   PARÇA KATALOĞU
+========================================= */
+
+const sidebar = document.getElementById("partSidebar");
+
+const CATEGORIES = [
+    {
+        title: "İniş",
+        parts: ["nose"]
+    },
+    {
+        title: "Kontrol",
+        parts: ["capsule"]
+    },
+    {
+        title: "Isı Kalkanları",
+        parts: ["heatshield"]
+    },
+    {
+        title: "Aşamalamalar",
+        parts: ["separator"]
+    },
+    {
+        title: "Yakıt Tankları",
+        parts: [
+            "tankSmall",
+            "tankMedium",
+            "tankLarge",
+            "tankLong"
+        ]
+    },
+    {
+        title: "Motorlar",
+        parts: [
+            "engineSmall",
+            "engineLarge",
+            "enginePowerful"
+        ]
+    }
+];
+
+function previewHTML(type) {
+
+    let className = "preview-tank";
+
+    if(type === "nose") className = "preview-cone";
+    if(type === "capsule") className = "preview-control";
+    if(type === "heatshield") className = "preview-shield";
+    if(type === "separator") className = "preview-decoupler";
+    if(type.startsWith("engine")) className = "preview-engine";
+    if(type === "tankSmall") className = "preview-small";
+
+    return `
+        <div class="part-preview">
+            <div class="preview-piece ${className}"></div>
+        </div>
+    `;
+
+}
+
+function createCatalog() {
+
+    sidebar.innerHTML = "";
+
+    CATEGORIES.forEach(category=>{
+
+        const title = document.createElement("div");
+
+        title.className = "part-category";
+        title.textContent = category.title;
+
+        sidebar.appendChild(title);
+
+        category.parts.forEach(type=>{
+
+            const part = PARTS[type];
+
+            const button = document.createElement("button");
+
+            button.className = "part-button";
+            button.innerHTML = previewHTML(type);
+
+            button.title = part.name;
+
+            button.addEventListener("click",()=>{
+                addPart(type);
+            });
+
+            sidebar.appendChild(button);
+
+        });
+
+    });
+
+}
+
+createCatalog();
+
+/* =========================================
+   ROKET VERİLERİ
+========================================= */
+
+let rocketParts = [];
+
+let selectedPart = null;
+
+let symmetry = true;
+let deleteMode = false;
+
+let activeStage = 1;
+
+let history = [];
+
+let nextId = 1;
+
+function makePart(type,x,y) {
+
+    return {
+        id: nextId++,
+        type: type,
+        x: x,
+        y: y,
+        stage: activeStage
+    };
+
+}
+
+/* Başlangıç roketi */
+
+function createDefaultRocket() {
+
+    rocketParts = [];
+
+    nextId = 1;
+
+    rocketParts.push(makePart("engineLarge",0,0));
+
+    rocketParts.push(makePart("tankLarge",0,4));
+
+    rocketParts.push(makePart("separator",0,14));
+
+    rocketParts.push(makePart("tankMedium",0,15));
+
+    rocketParts.push(makePart("capsule",0,22));
+
+    rocketParts.push(makePart("nose",0,27));
+
+    rocketParts.push(makePart("tankLarge",-4,4));
+    rocketParts.push(makePart("tankLarge",4,4));
+
+    rocketParts.push(makePart("engineSmall",-4,0));
+    rocketParts.push(makePart("engineSmall",4,0));
+
+    rocketParts.push(makePart("nose",-4,14));
+    rocketParts.push(makePart("nose",4,14));
+
+    saveHistory();
+
+}
+
+createDefaultRocket();
+
+/* =========================================
+   GEÇMİŞ / GERİ AL
+========================================= */
+
+function saveHistory() {
+
+    history.push(JSON.stringify(rocketParts));
+
+    if(history.length > 40) {
+        history.shift();
+    }
+
+}
+
+function undo() {
+
+    if(history.length < 2) return;
+
+    history.pop();
+
+    rocketParts = JSON.parse(history[history.length-1]);
+
+    selectedPart = null;
+
+    calculateStats();
+    drawRocket();
+
+    toast("Geri alındı");
+
+}
+
+document.getElementById("undoBuild").onclick = undo;
+
+/* =========================================
+   CANVAS
+========================================= */
+
+const canvas = document.getElementById("builderCanvas");
+const ctx = canvas.getContext("2d");
+
+let scale = 1;
+let originX = 0;
+let originY = 0;
+let cell = 1;
+
+function resizeBuilder() {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const dpr = Math.min(devicePixelRatio || 1,2);
+
+    canvas.width = Math.max(1,rect.width*dpr);
+    canvas.height = Math.max(1,rect.height*dpr);
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    scale = Math.min(rect.width/20,rect.height/38);
+
+    cell = scale;
+
+    originX = rect.width/2;
+    originY = rect.height*.85;
+
+    drawRocket();
+
+}
+
+window.addEventListener("resize",resizeBuilder);
+
+/* =========================================
+   IZGARA ÇİZİMİ
+========================================= */
+
+function drawGrid() {
+
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+
+    ctx.fillStyle = "#345b91";
+    ctx.fillRect(0,0,w,h);
+
+    const step = cell;
+
+    ctx.strokeStyle = "rgba(15,45,85,.24)";
+    ctx.lineWidth = .6;
+
+    for(let x=0;x<w;x+=step) {
+
+        ctx.beginPath();
+        ctx.moveTo(x,0);
+        ctx.lineTo(x,h);
+        ctx.stroke();
+
+    }
+
+    for(let y=0;y<h;y+=step) {
+
+        ctx.beginPath();
+        ctx.moveTo(0,y);
+        ctx.lineTo(w,y);
+        ctx.stroke();
+
+    }
+
+    ctx.strokeStyle = "rgba(180,210,255,.08)";
+    ctx.lineWidth = 1;
+
+    for(let x=0;x<w;x+=step*5) {
+
+        ctx.beginPath();
+        ctx.moveTo(x,0);
+        ctx.lineTo(x,h);
+        ctx.stroke();
+
+    }
+
+    for(let y=0;y<h;y+=step*5) {
+
+        ctx.beginPath();
+        ctx.moveTo(0,y);
+        ctx.lineTo(w,y);
+        ctx.stroke();
+
+    }
+
+}
+
+/* =========================================
+   PARÇA ÇİZİMİ
+========================================= */
+
+function drawPart(part) {
+
+    const data = PARTS[part.type];
+
+    if(!data) return;
+
+    const w = data.width*cell;
+    const h = data.height*cell;
+
+    const x = originX + part.x*cell - w/2;
+    const y = originY - (part.y+data.height)*cell;
+
+    ctx.save();
+
+    const gradient = ctx.createLinearGradient(x,x+w,y,y);
+
+    gradient.addColorStop(0,"#777e84");
+    gradient.addColorStop(.22,"#d8dcdf");
+    gradient.addColorStop(.5,"#ffffff");
+    gradient.addColorStop(.76,"#bdc2c7");
+    gradient.addColorStop(1,"#626a71");
+
+    if(part.type.startsWith("tank")) {
+
+        ctx.fillStyle = gradient;
+
+        ctx.fillRect(x,y,w,h);
+
+        ctx.strokeStyle = "#90989e";
+        ctx.lineWidth = .8;
+        ctx.strokeRect(x,y,w,h);
+
+        ctx.fillStyle = "rgba(70,75,80,.2)";
+
+        ctx.fillRect(x,y+h*.98,w,1);
+
+        ctx.fillStyle = "rgba(255,255,255,.45)";
+
+        ctx.fillRect(x+w*.25,y,1,h);
+
+    }
+
+    else if(part.type === "nose") {
+
+        ctx.fillStyle = gradient;
+
+        ctx.beginPath();
+        ctx.moveTo(x+w/2,y);
+        ctx.lineTo(x+w,y+h);
+        ctx.lineTo(x,y+h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#858d94";
+        ctx.stroke();
+
+    }
+
+    else if(part.type === "capsule") {
+
+        ctx.fillStyle = "#3e4349";
+
+        ctx.beginPath();
+        ctx.moveTo(x+w*.25,y);
+        ctx.lineTo(x+w*.75,y);
+        ctx.lineTo(x+w,y+h);
+        ctx.lineTo(x,y+h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#858585";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#171a1d";
+        ctx.fillRect(x+w*.37,y+h*.3,w*.26,h*.28);
+
+    }
+
+    else if(part.type === "heatshield") {
+
+        ctx.fillStyle = "#a58b65";
+
+        ctx.beginPath();
+        ctx.moveTo(x,y+h*.2);
+        ctx.quadraticCurveTo(x+w/2,y+h*1.5,x+w,y+h*.2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#d2b78c";
+        ctx.stroke();
+
+    }
+
+    else if(part.type === "separator") {
+
+        ctx.fillStyle = gradient;
+
+        ctx.fillRect(x,y,w,h);
+
+        ctx.fillStyle = "#777";
+        ctx.fillRect(x,y+h*.3,w,h*.25);
+
+        ctx.fillStyle = "#eee";
+
+        for(let i=0;i<4;i++) {
+            ctx.fillRect(x+i*w/4,y,2,h);
+        }
+
+    }
+
+    else if(part.type.startsWith("engine")) {
+
+        ctx.fillStyle = "#60666d";
+
+        ctx.beginPath();
+        ctx.moveTo(x,y);
+        ctx.lineTo(x+w,y);
+        ctx.lineTo(x+w*.75,y+h*.35);
+        ctx.lineTo(x+w*.65,y+h);
+        ctx.lineTo(x+w*.35,y+h);
+        ctx.lineTo(x+w*.25,y+h*.35);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#30363c";
+        ctx.fillRect(x+w*.35,y+h*.65,w*.3,h*.35);
+
+        ctx.strokeStyle = "#9ca3aa";
+        ctx.stroke();
+
+    }
+
+    if(selectedPart === part.id) {
+
+        ctx.strokeStyle = "#36e5ff";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4,3]);
+        ctx.strokeRect(x-2,y-2,w+4,h+4);
+        ctx.setLineDash([]);
+
+    }
+
+    ctx.restore();
+
+}
+
+/* =========================================
+   ROKETİ ÇİZ
+========================================= */
+
+function drawRocket() {
+
+    if(!canvas.width) return;
+
+    drawGrid();
+
+    const sorted = [...rocketParts].sort((a,b)=>{
+
+        const pa = PARTS[a.type];
+        const pb = PARTS[b.type];
+
+        return a.y-b.y;
+
+    });
+
+    sorted.forEach(drawPart);
+
+}
+
+/* =========================================
+   KÜTLE VE İTİŞ HESABI
+========================================= */
+
+function calculateStats() {
+
+    let mass = 0;
+    let thrust = 0;
+
+    rocketParts.forEach(part=>{
+
+        const data = PARTS[part.type];
+
+        if(!data) return;
+
+        mass += data.mass || 0;
+        thrust += data.thrust || 0;
+
+    });
+
+    const twr = mass > 0
+        ? thrust/mass
+        : 0;
+
+    document.getElementById("massValue").textContent =
+        mass.toFixed(2);
+
+    document.getElementById("thrustValue").textContent =
+        thrust.toFixed(0);
+
+    document.getElementById("twrValue").textContent =
+        twr.toFixed(2);
+
+}
+
+calculateStats();
+
+/* =========================================
+   PARÇA EKLE
+========================================= */
+
+function addPart(type) {
+
+    const data = PARTS[type];
+
+    if(!data) return;
+
+    saveHistory();
+
+    let highest = 0;
+
+    rocketParts.forEach(part=>{
+
+        const d = PARTS[part.type];
+
+        highest = Math.max(highest,part.y+d.height);
+
+    });
+
+    const x = 0;
+    const y = highest;
+
+    const part = makePart(type,x,y);
+
+    rocketParts.push(part);
+
+    if(symmetry && data.width >= 3 &&
+       (type.startsWith("tank") || type.startsWith("engine"))) {
+
+        const sideDistance = data.width+1;
+
+        rocketParts.push(makePart(type,-sideDistance,y));
+        rocketParts.push(makePart(type,sideDistance,y));
+
+    }
+
+    selectedPart = part.id;
+
+    drawRocket();
+    calculateStats();
+
+    toast(data.name+" eklendi");
+
+}
+
+/* =========================================
+   PARÇA SEÇME VE SÜRÜKLEME
+========================================= */
+
+let dragging = false;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+
+function pointerPosition(e) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: e.clientX-rect.left,
+        y: e.clientY-rect.top
+    };
+
+}
+
+function getPartAt(pos) {
+
+    for(let i=rocketParts.length-1;i>=0;i--) {
+
+        const part = rocketParts[i];
+        const data = PARTS[part.type];
+
+        const x1 = originX+part.x*cell-data.width*cell/2;
+        const x2 = x1+data.width*cell;
+
+        const y1 = originY-(part.y+data.height)*cell;
+        const y2 = y1+data.height*cell;
+
+        if(
+            pos.x>=x1 &&
+            pos.x<=x2 &&
+            pos.y>=y1 &&
+            pos.y<=y2
+        ) {
+            return part;
+        }
+
+    }
+
+    return null;
+
+}
+
+canvas.addEventListener("pointerdown",e=>{
+
+    e.preventDefault();
+
+    const pos = pointerPosition(e);
+
+    const part = getPartAt(pos);
+
+    if(!part) {
+        selectedPart = null;
+        drawRocket();
+        return;
+    }
+
+    if(deleteMode) {
+
+        saveHistory();
+
+        rocketParts = rocketParts.filter(p=>p.id!==part.id);
+
+        selectedPart = null;
+
+        calculateStats();
+        drawRocket();
+
+        toast("Parça silindi");
+
+        return;
+
+    }
+
+    selectedPart = part.id;
+
+    dragging = true;
+
+    dragOffsetX = pos.x-(originX+part.x*cell);
+    dragOffsetY = pos.y-(originY-part.y*cell);
+
+    canvas.setPointerCapture(e.pointerId);
+
+    drawRocket();
+
+});
+
+canvas.addEventListener("pointermove",e=>{
+
+    if(!dragging || !selectedPart) return;
+
+    const part = rocketParts.find(p=>p.id===selectedPart);
+
+    if(!part) return;
+
+    const pos = pointerPosition(e);
+
+    const newX = Math.round(
+        (pos.x-dragOffsetX-originX)/cell
+    );
+
+    const newY = Math.round(
+        (originY-(pos.y-dragOffsetY))/cell
+    );
+
+    part.x = Math.max(-9,Math.min(9,newX));
+    part.y = Math.max(0,Math.min(45,newY));
+
+    drawRocket();
+
+});
+
+canvas.addEventListener("pointerup",e=>{
+
+    if(dragging) {
+
+        dragging = false;
+
+        saveHistory();
+
+        calculateStats();
+
+        drawRocket();
+
+    }
+
+});
+
+canvas.addEventListener("pointercancel",()=>{
+    dragging = false;
+});
+
+/* =========================================
+   SİMETRİ
+========================================= */
+
+document.getElementById("symmetryButton").onclick = function() {
+
+    symmetry = !symmetry;
+
+    this.classList.toggle("active",symmetry);
+
+    toast(
+        symmetry
+        ? "Simetri açık"
+        : "Simetri kapalı"
+    );
+
+};
+
+/* =========================================
+   SİLME MODU
+========================================= */
+
+document.getElementById("deleteModeButton").onclick = function() {
+
+    deleteMode = !deleteMode;
+
+    this.classList.toggle("active",deleteMode);
+
+    toast(
+        deleteMode
+        ? "Silmek istediğin parçaya dokun"
+        : "Silme modu kapatıldı"
+    );
+
+};
+
+/* =========================================
+   KADEME SİSTEMİ
+========================================= */
+
+document.getElementById("stage1").onclick = function() {
+
+    activeStage = 1;
+
+    this.style.background = "#426b9f";
+
+    document.getElementById("stage2").style.background="#1b3153";
+
+    toast("1. kademe");
+
+};
+
+document.getElementById("stage2").onclick = function() {
+
+    activeStage = 2;
+
+    this.style.background = "#426b9f";
+
+    document.getElementById("stage1").style.background="#1b3153";
+
+    toast("2. kademe");
+
+};
+
+/* =========================================
+   BİLGİ MESAJI
+========================================= */
+
+let toastTimer;
+
+function toast(message) {
+
+    const element = document.getElementById("builderToast");
+
+    element.textContent = message;
+
+    element.style.display = "block";
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(()=>{
+        element.style.display = "none";
+    },1600);
+
+}
+
+/* =========================================
+   ÜST MENÜ
+========================================= */
+
+const popup = document.getElementById("buildMenuPopup");
+
+document.getElementById("buildMenuButton").onclick = ()=>{
+
+    popup.style.display =
+        popup.style.display==="block"
+        ? "none"
+        : "block";
+
+};
+
+document.getElementById("buildSettingsButton").onclick = ()=>{
+
+    toast("İnşa ayarları sonraki sürümde");
+
+};
+
+/* =========================================
+   ROKETİ SIFIRLA
+========================================= */
+
+document.getElementById("resetRocketButton").onclick = ()=>{
+
+    saveHistory();
+
+    createDefaultRocket();
+
+    calculateStats();
+    drawRocket();
+
+    popup.style.display="none";
+
+    toast("Roket sıfırlandı");
+
+};
+
+/* =========================================
+   ROKETİ KAYDET
+========================================= */
+
+document.getElementById("saveRocketButton").onclick = ()=>{
+
+    try {
+
+        localStorage.setItem(
+            "sfs_builder_rocket",
+            JSON.stringify(rocketParts)
+        );
+
+        toast("Roket kaydedildi");
+
+    } catch(e) {
+
+        toast("Kayıt başarısız");
+
+    }
+
+    popup.style.display="none";
+
+};
+
+/* =========================================
+   ÇIKIŞ
+========================================= */
+
+document.getElementById("exitBuilderButton").onclick = ()=>{
+
+    popup.style.display="none";
+
+    showWorlds();
+
+};
+
+/* =========================================
+   FIRLAT
+========================================= */
+
+document.getElementById("launchButton").onclick = ()=>{
+
+    if(rocketParts.length===0) {
+
+        toast("Önce roket oluştur");
+
+        return;
+
+    }
+
+    const hasEngine = rocketParts.some(part=>
+        part.type.startsWith("engine")
+    );
+
+    const hasTank = rocketParts.some(part=>
+        part.type.startsWith("tank")
+    );
+
+    if(!hasEngine || !hasTank) {
+
+        toast("Rokette motor ve yakıt tankı olmalı");
+
+        return;
+
+    }
+
+    toast("Roket uçuşa hazır");
+
+    /*
+       UÇUŞ SİSTEMİ SONRAKİ AŞAMADA
+       BU BUTONA BAĞLANACAK.
+    */
+
+};
+
+/* =========================================
+   EKRAN AÇILINCA BOYUTLANDIR
+========================================= */
+
+const originalShowScreen = showScreen;
+
+showScreen = function(id) {
+
+    originalShowScreen(id);
+
+    if(id==="buildScreen") {
+
+        setTimeout(()=>{
+
+            resizeBuilder();
+            calculateStats();
+
+        },50);
+
+    }
+
+};
+
+/* =========================================
+   OYNA BUTONUNU BUILDER'A BAĞLA
+========================================= */
+
+window.playWorld = function(id) {
+
+    const world = worlds.find(w=>w.id===id);
+
+    if(!world) return;
+
+    world.lastPlayed = Date.now();
+
+    saveWorlds();
+
+    try {
+
+        const saved = localStorage.getItem("sfs_builder_rocket");
+
+        if(saved) {
+
+            const parsed = JSON.parse(saved);
+
+            if(Array.isArray(parsed)) {
+                rocketParts = parsed;
+                selectedPart = null;
+                nextId = Math.max(0,...rocketParts.map(p=>p.id))+1;
+            }
+
+        }
+
+    } catch(e) {}
+
+    showScreen("buildScreen");
+
+    toast(world.name+" açıldı");
+
+};
+
+/* =========================================
+   İLK ÇİZİM
+========================================= */
+
+setTimeout(()=>{
+
+    resizeBuilder();
+    calculateStats();
+
+},100);
+
+})();
+</script>
